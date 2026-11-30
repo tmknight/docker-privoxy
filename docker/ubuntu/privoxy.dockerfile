@@ -50,7 +50,7 @@ RUN mkdir -p /etc/privoxy \
   && cd /tmp/ \
   ## Get Cookie
   && PAGE=$(curl -sLJ -b "Please_let_me_pass=1" "https://www.privoxy.org/gitweb/?p=privoxy.git;a=tags" \
-  && VALUE=$(grep -oiP 'please_let_me_pass=\K[A-Za-z0-9]+' <<< "$PAGE" | head -n1 || true) \
+  && VALUE=$(printf '%s' "$PAGE" | grep -oiP 'please_let_me_pass=\K[A-Za-z0-9]+' | head -n1 || true) \
   ## Begin source decision
   && VER=$(curl -sLJ -b "Please_let_me_pass=${VALUE}" "https://www.privoxy.org/gitweb/?p=privoxy.git;a=tags" | \
       grep -m1 -o '<a class="list name" href="[^"]*">[^<]*</a>' | \
