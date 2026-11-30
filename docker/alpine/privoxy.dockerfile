@@ -1,4 +1,4 @@
-ARG ALPINE_VER
+ARG ALPINE_VER=latest
 FROM alpine:${ALPINE_VER}
 ARG ALPINE_VER
 ARG PRIVOXY_VER
@@ -44,13 +44,16 @@ RUN apk update \
 RUN mkdir -p /etc/privoxy \
   && mkdir -p /var/log/privoxy \
   && cd /tmp/ \
+  ## Get Cookie
+  && PAGE=$(curl -sLJ -b "Please_let_me_pass=1" "https://www.privoxy.org/gitweb/?p=privoxy.git;a=tags") \
+  && VALUE=$(printf '%s' "$PAGE" | grep -oiP 'please_let_me_pass=\K[A-Za-z0-9]+' | head -n1 || true) \
   ## Begin source decision
-  && VER=$(curl -sLJ -b "Please_let_me_pass=1" "https://www.privoxy.org/gitweb/?p=privoxy.git;a=tags" | \
+  && VER=$(curl -sLJ -b "Please_let_me_pass=${VALUE}" "https://www.privoxy.org/gitweb/?p=privoxy.git;a=tags" | \
       grep -m1 -o '<a class="list name" href="[^"]*">[^<]*</a>' | \
       sed 's/.*>\([^<]*\)<\/a>/\1/' | \
       sed 's/^v_//') \
   && [ "${PRIVOXY_VER}" = "edge" ] && REF="HEAD" || REF="refs/tags/v_${VER}" \
-  && curl -sLJ -b "Please_let_me_pass=1" -o privoxy-${PRIVOXY_VER}-src.tar.gz "https://www.privoxy.org/gitweb/?p=privoxy.git;a=snapshot;h=${REF};sf=tgz" \
+  && curl -sLJ -b "Please_let_me_pass=${VALUE}" -o privoxy-${PRIVOXY_VER}-src.tar.gz "https://www.privoxy.org/gitweb/?p=privoxy.git;a=snapshot;h=${REF};sf=tgz" \
   && mkdir ./privoxy-${PRIVOXY_VER} \
   && tar xzvf privoxy-${PRIVOXY_VER}-src.tar.gz -C ./privoxy-${PRIVOXY_VER} --strip-components=1 \
   ## End source decision
